@@ -1,0 +1,316 @@
+{
+  "repo": "anthropics/rattle",
+  "git": {
+    "commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "date": "2026-12-17 10:59:25 -0800",
+    "subject": "Initial release"
+  },
+  "components": {
+    "rattle": {
+      "files": 33691,
+      "total_lines": 4711097,
+      "non_empty_lines": 4275869,
+      "top_extensions": {
+        ".antt": {
+          "files": 20720,
+          "lines": 3199291
+        },
+        ".rt": {
+          "files": 7993,
+          "lines": 1392114
+        },
+        ".bazel": {
+          "files": 2049,
+          "lines": 37297
+        },
+        ".rs": {
+          "files": 439,
+          "lines": 36279
+        },
+        ".txt": {
+          "files": 165,
+          "lines": 16958
+        },
+        ".sh": {
+          "files": 139,
+          "lines": 13975
+        },
+        ".md": {
+          "files": 101,
+          "lines": 9050
+        },
+        ".bzl": {
+          "files": 29,
+          "lines": 2350
+        }
+      }
+    },
+    "antt": {
+      "files": 24028,
+      "total_lines": 7888044,
+      "non_empty_lines": 7191328,
+      "top_extensions": {
+        ".antt": {
+          "files": 19978,
+          "lines": 6357000
+        },
+        ".rs": {
+          "files": 1618,
+          "lines": 1241249
+        },
+        ".txt": {
+          "files": 185,
+          "lines": 149256
+        },
+        ".json": {
+          "files": 992,
+          "lines": 59078
+        },
+        ".py": {
+          "files": 73,
+          "lines": 36345
+        },
+        ".md": {
+          "files": 244,
+          "lines": 30981
+        },
+        ".lean": {
+          "files": 49,
+          "lines": 10082
+        },
+        ".sh": {
+          "files": 29,
+          "lines": 2218
+        }
+      }
+    },
+    "x86-model": {
+      "files": 1384,
+      "total_lines": 250281,
+      "non_empty_lines": 221642,
+      "top_extensions": {
+        ".antt": {
+          "files": 633,
+          "lines": 147033
+        },
+        ".lean": {
+          "files": 639,
+          "lines": 97676
+        },
+        ".md": {
+          "files": 26,
+          "lines": 2726
+        },
+        ".c": {
+          "files": 6,
+          "lines": 1980
+        },
+        ".sh": {
+          "files": 14,
+          "lines": 442
+        },
+        ".json": {
+          "files": 8,
+          "lines": 118
+        },
+        ".py": {
+          "files": 1,
+          "lines": 88
+        },
+        ".h": {
+          "files": 3,
+          "lines": 87
+        }
+      }
+    },
+    "skills": {
+      "files": 5,
+      "total_lines": 724,
+      "non_empty_lines": 594,
+      "top_extensions": {
+        ".md": {
+          "files": 5,
+          "lines": 724
+        }
+      }
+    }
+  },
+  "rattle_source": {
+    "files": 7993,
+    "total_lines": 1392114,
+    "non_empty_lines": 1250837,
+    "requires_clauses": 15969,
+    "ensures_clauses": 25214,
+    "total_attrs": 1852,
+    "unsafe_blocks": 2223,
+    "unproved_markers_in_rt": 93,
+    "files_with_contracts": 3733
+  },
+  "rattle_antt_split": {
+    "specs": {
+      "files": 4472,
+      "lines": 397969
+    },
+    "proofs": {
+      "files": 8670,
+      "lines": 1018849
+    },
+    "lemmas": {
+      "files": 4353,
+      "lines": 1115457
+    },
+    "logic": {
+      "files": 1967,
+      "lines": 389482
+    },
+    "other": {
+      "files": 1258,
+      "lines": 277534
+    }
+  },
+  "antt_global": {
+    "files": 41331,
+    "total_lines": 9703324,
+    "type_signatures": 35522,
+    "data_decls": 5474,
+    "unfolding_directives": 179268,
+    "axiom_or_postulate_lines": 635
+  },
+  "bazel_verification_gates": {
+    "build_files": 2045,
+    "proved_false_targets": 523,
+    "unproved_mentions": 23,
+    "axiom_opt_ins": 11,
+    "proved_false_examples": [
+      "rattle/tools/frames/cli/BUILD.bazel",
+      "rattle/tools/frames/hooks/BUILD.bazel",
+      "rattle/tools/frames/hooks/tests/BUILD.bazel",
+      "rattle/tools/frames/records/BUILD.bazel",
+      "rattle/tools/frames/tests/BUILD.bazel",
+      "rattle/tools/stack-depth/BUILD.bazel",
+      "rattle/tools/stack-depth/tests/vectors/BUILD.bazel",
+      "rattle/tools/stack-depth/tests/shapes/BUILD.bazel",
+      "rattle/tools/format/cli/BUILD.bazel",
+      "rattle/tools/format/tests/BUILD.bazel",
+      "rattle/compiler/pool/tests/BUILD.bazel",
+      "rattle/compiler/typeck/tests/addresses/BUILD.bazel",
+      "rattle/compiler/typeck/tests/run/BUILD.bazel",
+      "rattle/compiler/lower/tests/BUILD.bazel",
+      "rattle/compiler/lower/tests/programs/tables/BUILD.bazel"
+    ]
+  },
+  "rattle_subdirs": {
+    "compiler": {
+      "files": 20759,
+      "rt_lines": 1046431,
+      "antt_lines": 2186808
+    },
+    "library": {
+      "files": 3670,
+      "rt_lines": 206328,
+      "antt_lines": 435390
+    },
+    "logic": {
+      "files": 2147,
+      "rt_lines": 0,
+      "antt_lines": 394248
+    },
+    "tests": {
+      "files": 3199,
+      "rt_lines": 68619,
+      "antt_lines": 26935
+    },
+    "examples": {
+      "files": 792,
+      "rt_lines": 15151,
+      "antt_lines": 60899
+    },
+    "third_party": {
+      "files": 371,
+      "rt_lines": 39851,
+      "antt_lines": 30883
+    },
+    "bootstrap": {
+      "files": 241,
+      "rt_lines": 0,
+      "antt_lines": 45779
+    },
+    "reference": {
+      "files": 435,
+      "rt_lines": 4480,
+      "antt_lines": 17865
+    },
+    "tools": {
+      "files": 132,
+      "rt_lines": 11170,
+      "antt_lines": 478
+    },
+    "bazel": {
+      "files": 28,
+      "rt_lines": 84,
+      "antt_lines": 6
+    },
+    "docs": {
+      "files": 6,
+      "rt_lines": 0,
+      "antt_lines": 0
+    },
+    "antt": {
+      "files": 1,
+      "rt_lines": 0,
+      "antt_lines": 0
+    }
+  },
+  "examples": {
+    "ray_tracer": {
+      "rt_files": 66,
+      "rt_lines": 6443,
+      "antt_files": 243,
+      "antt_lines": 28358,
+      "requires": 111,
+      "ensures": 282,
+      "unsafe": 0
+    },
+    "zlib": {
+      "rt_files": 54,
+      "rt_lines": 7493,
+      "antt_files": 213,
+      "antt_lines": 19976,
+      "requires": 136,
+      "ensures": 156,
+      "unsafe": 0
+    },
+    "exprc": {
+      "rt_files": 8,
+      "rt_lines": 858,
+      "antt_files": 60,
+      "antt_lines": 7485,
+      "requires": 2,
+      "ensures": 19,
+      "unsafe": 0
+    },
+    "rounding": {
+      "rt_files": 2,
+      "rt_lines": 256,
+      "antt_files": 27,
+      "antt_lines": 4811,
+      "requires": 3,
+      "ensures": 22,
+      "unsafe": 0
+    },
+    "chunks": {
+      "rt_files": 2,
+      "rt_lines": 101,
+      "antt_files": 3,
+      "antt_lines": 269,
+      "requires": 4,
+      "ensures": 6,
+      "unsafe": 0
+    }
+  },
+  "derived_ratios": {
+    "rattle_proof_and_lemma_to_rt_line_ratio": 1.53,
+    "contracts_per_1k_rt_lines": 29.58,
+    "pct_rt_files_with_contracts": 46.7
+  }
+}
