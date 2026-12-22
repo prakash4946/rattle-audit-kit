@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -24,6 +25,74 @@ from pathlib import Path
 from typing import Any
 
 SKIP_DIRS = {".git", "target", ".lake", "bazel-bin", "bazel-out", "bazel-testlogs", "__pycache__", "node_modules"}
+
+# Pin upstream to the audited commit (full SHA from results/rattle_audit_output.json).
+# Never audit a moving branch: results must describe exactly this tree.
+AUDITED_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+UPSTREAM_URL = "https://github.com/anthropics/rattle.git"
+MAX_FILE_BYTES = 10 * 1024 * 1024  # skip files larger than 10 MiB
+
+
+def read_text_capped(fpath: Path) -> str | None:
+    """Read a regular, non-symlink file up to MAX_FILE_BYTES, else None.
+
+    Guards against symlink escapes, FIFOs/devices, and memory exhaustion
+    from a single huge file in an untrusted checkout. The size is
+    re-checked on the bytes actually read (TOCTOU-safe enough here).
+    """
+    try:
+        st = fpath.lstat()
+    except OSError:
+        return None
+    if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+        return None
+    if st.st_size > MAX_FILE_BYTES:
+        return None
+    try:
+        with fpath.open("rb") as fh:
+            raw = fh.read(MAX_FILE_BYTES + 1)
+    except OSError:
+        return None
+    if len(raw) > MAX_FILE_BYTES:
+        return None
+    return raw.decode("utf-8", errors="ignore")
+
+
+def md_escape(value: object) -> str:
+    """Escape untrusted text (commit subjects, directory names) for Markdown.
+
+    Newlines collapse to spaces; pipe/backtick/brackets are escaped so a
+    crafted name cannot break tables, code spans, or inject links.
+    """
+    text = str(value).replace("\r", " ").replace("\n", " ")
+    for ch in ("\\", "`", "|", "[", "]"):
+        text = text.replace(ch, "\\" + ch)
+    return text
+
+
+def verify_pinned_head(repo: Path) -> str:
+    """Return HEAD sha, raising SystemExit unless it is the audited commit."""
+    try:
+        head = subprocess.check_output(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"],
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        raise SystemExit(f"Error: cannot read HEAD of {repo}; expected pinned commit {AUDITED_COMMIT}.")
+    if head != AUDITED_COMMIT:
+        raise SystemExit(
+            f"Error: {repo} HEAD is {head}, not the audited commit {AUDITED_COMMIT}. "
+            "Refusing to audit an unpinned tree.")
+    return head
+
+
+def clone_pinned(repo: Path) -> None:
+    """Fetch exactly AUDITED_COMMIT (shallow) and verify HEAD afterwards."""
+    repo.mkdir(parents=True, exist_ok=True)
+    subprocess.check_call(["git", "-C", str(repo), "init", "-q"])
+    subprocess.check_call(["git", "-C", str(repo), "remote", "add", "origin", UPSTREAM_URL])
+    subprocess.check_call(["git", "-C", str(repo), "fetch", "--depth", "1", "origin", AUDITED_COMMIT])
+    subprocess.check_call(["git", "-C", str(repo), "checkout", "-q", "FETCH_HEAD"])
+    verify_pinned_head(repo)
 
 RE_REQUIRES = re.compile(r"\brequires\s*\{")
 RE_ENSURES = re.compile(r"\bensures\s*\{")
@@ -113,7 +182,8 @@ def audit_repo(repo: Path) -> dict[str, Any]:
     )
 
     for root, dirs, files in os.walk(repo):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS
+                   and not (Path(root) / d).is_symlink()]
         rel_root = Path(root).relative_to(repo)
         parts = rel_root.parts
         top = parts[0] if parts else ""
@@ -133,9 +203,8 @@ def audit_repo(repo: Path) -> dict[str, Any]:
             if not is_text:
                 continue
 
-            try:
-                text = fpath.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
+            text = read_text_capped(fpath)
+            if text is None:
                 continue
 
             total_ln, non_empty_ln = count_lines(text)
@@ -267,7 +336,7 @@ def to_markdown(data: dict[str, Any]) -> str:
     lines = [
         "# Anthropic Rattle — Verified Surface & TCB Audit",
         "",
-        f"- **Commit**: `{g['commit'][:12]}` ({g['date']}) — {g['subject']}",
+        f"- **Commit**: `{md_escape(g['commit'][:12])}` ({md_escape(g['date'])}) — {md_escape(g['subject'])}",
         "",
         "## 1. Repository Footprint by Component",
         "",
@@ -276,7 +345,7 @@ def to_markdown(data: dict[str, Any]) -> str:
     ]
     for name in ("rattle", "antt", "x86-model", "skills"):
         c = data["components"][name]
-        top = ", ".join(f"`{ext}`: {st['lines']:,}" for ext, st in list(c["top_extensions"].items())[:4])
+        top = ", ".join(f"`{md_escape(ext)}`: {st['lines']:,}" for ext, st in list(c["top_extensions"].items())[:4])
         lines.append(f"| `{name}/` | {c['files']:,} | {c['total_lines']:,} | {top} |")
 
     rt = data["rattle_source"]
@@ -330,7 +399,7 @@ def to_markdown(data: dict[str, Any]) -> str:
     for ex, st in data["examples"].items():
         ratio = round(st["antt_lines"] / max(st["rt_lines"], 1), 2)
         lines.append(
-            f"| `{ex}` | {st['rt_lines']:,} | {st['antt_lines']:,} | {ratio}x | {st['requires']:,} | {st['ensures']:,} | {st['unsafe']:,} |"
+            f"| `{md_escape(ex)}` | {st['rt_lines']:,} | {st['antt_lines']:,} | {ratio}x | {st['requires']:,} | {st['ensures']:,} | {st['unsafe']:,} |"
         )
 
     return "\n".join(lines) + "\n"
@@ -339,7 +408,7 @@ def to_markdown(data: dict[str, Any]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Audit Anthropic's Rattle repo TCB vs verified surface.")
     ap.add_argument("--repo", type=Path, help="Path to local anthropics/rattle checkout")
-    ap.add_argument("--clone", type=Path, help="Shallow-clone anthropics/rattle into this directory first")
+    ap.add_argument("--clone", type=Path, help=f"Fetch anthropics/rattle at pinned commit {AUDITED_COMMIT} into this directory first")
     ap.add_argument("--json", type=Path, help="Write JSON report to path")
     ap.add_argument("--markdown", type=Path, help="Write Markdown report to path")
     args = ap.parse_args()
@@ -348,9 +417,9 @@ def main() -> None:
     if args.clone:
         repo = args.clone
         if not repo.exists():
-            subprocess.check_call(
-                ["git", "clone", "--depth", "1", "https://github.com/anthropics/rattle.git", str(repo)]
-            )
+            clone_pinned(repo)
+        else:
+            verify_pinned_head(repo)
     if not repo:
         ap.error("Provide --repo PATH or --clone PATH")
 

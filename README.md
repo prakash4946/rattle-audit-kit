@@ -47,8 +47,11 @@ cd rattle-audit-kit
 # 1. Audit Rattle (clones anthropics/rattle for you)
 python3 rattle_audit.py --clone ./rattle-repo --json results/rattle_audit_output.json --markdown results/rattle_audit_output.md
 
-#    ...or audit an existing checkout
-git clone --depth 1 https://github.com/anthropics/rattle.git
+#    ...or audit an existing checkout pinned to the audited commit
+#    (full SHA 3237c1496bb7566637d2bacf51c67d8c984d4e56; --clone fetches
+#    exactly this commit and verifies HEAD, refusing an unpinned tree)
+git clone https://github.com/anthropics/rattle.git
+git -C rattle checkout 3237c1496bb7566637d2bacf51c67d8c984d4e56
 python3 rattle_audit.py --repo ./rattle --json audit.json --markdown audit.md
 
 # 2. Check hardware readiness / install the official Agent Skills
@@ -103,6 +106,7 @@ Showcase examples from the audit (`rattle/examples/`):
 ## Notes
 
 - This is an independent audit by [prakash4946](https://github.com/prakash4946). It is not affiliated with or endorsed by Anthropic. All numbers describe `anthropics/rattle` at commit `3237c1496bb7`; later commits may differ.
+- Upstream is pinned to commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` in both scripts (skill downloads and `--clone`); per-file sha256 hashes for the skill files are omitted because they could not be fetched reliably when the pin was added — the commit pin is the integrity anchor.
 - Counts are produced by text scanning (regex over source files), so treat them as close measurements, not as a re-run of Rattle's own proof checker.
 
 ## Links
