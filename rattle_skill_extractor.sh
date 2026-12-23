@@ -10,7 +10,12 @@
 
 set -euo pipefail
 
-RAW_BASE="https://raw.githubusercontent.com/anthropics/rattle/main/skills"
+# Pinned to the audited commit — never fetch skills from a moving branch.
+# NOTE: per-file sha256 hashes are omitted: the pinned files could not be
+# fetched reliably when this pin was added, so hashes were not invented.
+# The commit pin itself is the integrity anchor (Git object identity).
+PINNED_COMMIT="3237c1496bb7566637d2bacf51c67d8c984d4e56"
+RAW_BASE="https://raw.githubusercontent.com/anthropics/rattle/${PINNED_COMMIT}/skills"
 SKILL_FILES=(
   "antt/SKILL.md"
   "rattle/SKILL.md"
@@ -144,6 +149,15 @@ install_skills() {
     if [[ ! -d "$REPO_DIR/skills/rattle" || ! -d "$REPO_DIR/skills/antt" ]]; then
       echo "Error: $REPO_DIR/skills/{rattle,antt} not found" >&2
       exit 1
+    fi
+    if git -C "$REPO_DIR" rev-parse HEAD >/dev/null 2>&1; then
+      local_head="$(git -C "$REPO_DIR" rev-parse HEAD)"
+      if [[ "$local_head" != "$PINNED_COMMIT" ]]; then
+        echo "Error: $REPO_DIR HEAD is $local_head, not pinned commit $PINNED_COMMIT" >&2
+        exit 1
+      fi
+    else
+      echo "Warning: $REPO_DIR is not a git checkout; cannot verify pinned commit" >&2
     fi
     cp -R "$REPO_DIR/skills/rattle" "$DEST_DIR/"
     cp -R "$REPO_DIR/skills/antt" "$DEST_DIR/"
